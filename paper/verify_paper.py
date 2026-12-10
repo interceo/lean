@@ -115,6 +115,35 @@ def check_latex_integrity(tex: str) -> list[str]:
                 unescaped_amps = len(re.findall(r"(?<!\\)&", row_s))
                 if unescaped_amps != ncols - 1:
                     errs.append(f"Tabular column mismatch (expected {ncols-1} '&', got {unescaped_amps}): {row_s[:90]}")
+    # Check no raw Markdown backticks around identifiers
+    for i, line in enumerate(tex.splitlines(), 1):
+        if re.search(r"`[A-Za-z0-9_]+`", line):
+            errs.append(f"Raw Markdown backticks on line {i}: {line.strip()[:80]}")
+
+    return errs
+
+
+def check_table8_mapping(tex: str) -> list[str]:
+    errs = []
+    decls: dict[str, set[str]] = {}
+    for path in glob.glob("lean/*.lean"):
+        mod = path.split("/")[-1].replace(".lean", "")
+        txt = open(path).read()
+        for m in re.finditer(r"^(?:private\s+|protected\s+)?(?:theorem|lemma|def|structure|abbrev)\s+([A-Za-z0-9_']+)", txt, re.M):
+            decls.setdefault(m.group(1), set()).add(mod)
+    mt = re.search(r"\\label\{tab:lean-index\}.*?\\bottomrule", tex, re.S)
+    if not mt:
+        return ["Could not find Table 8 (tab:lean-index)"]
+    for row in mt.group(0).splitlines():
+        if "&" in row and "\\texttt{" in row:
+            cols = re.split(r"(?<!\\)&", row)
+            if len(cols) >= 3:
+                mods = {x.replace("\\-", "").replace("\\_", "_") for x in re.findall(r"\\texttt\{([^}]+)\}", cols[1])}
+                thms = [x.replace("\\-", "").replace("\\_", "_") for x in re.findall(r"\\texttt\{([^}]+)\}", cols[2])]
+                for t in thms:
+                    actual = decls.get(t, set())
+                    if not (mods & actual):
+                        errs.append(f"Table 8 mismatch: {t} listed under {sorted(mods)}, actual={sorted(actual)}")
     return errs
 
 
@@ -233,10 +262,11 @@ def main() -> int:
     tex = open("paper/main.tex").read()
     e_latex = check_latex_integrity(tex)
     n_ids, e_lean = check_lean_identifiers(tex)
+    e_tab8 = check_table8_mapping(tex)
     e_wit = check_witnesses()
 
-    print(f"[verify_paper] Checked {n_ids} Lean identifiers, 5 concrete FIPS 180-4 witnesses, and LaTeX integrity.")
-    all_errs = e_latex + e_lean + e_wit
+    print(f"[verify_paper] Checked {n_ids} Lean identifiers, Table 8 module mapping, 5 concrete FIPS 180-4 witnesses, and LaTeX integrity.")
+    all_errs = e_latex + e_lean + e_tab8 + e_wit
     if all_errs:
         for e in all_errs:
             print("ERROR:", e)
