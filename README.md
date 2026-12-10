@@ -9,7 +9,7 @@ Self-contained formal Lean 4 proof artifact and IACR ePrint manuscript accompany
 > **Stanislav Lezhen & Vladimir Melnikov**,  
 > *Formally Verified Preimages for 58-Step SHA-256 and Collisions up to 39 Steps* (December 10, 2026).
 
-- **Paper PDF (25 pages, full self-contained proofs):** [paper/main.pdf](paper/main.pdf)
+- **Paper PDF (24 pages, full self-contained proofs):** [paper/main.pdf](paper/main.pdf)
 - **Paper LaTeX Source:** [paper/main.tex](paper/main.tex)
 - **Axiom Audit Driver (129/129 cited public theorems):** [checks/AuditPaperAxioms.lean](checks/AuditPaperAxioms.lean)
 
@@ -32,7 +32,7 @@ Self-contained formal Lean 4 proof artifact and IACR ePrint manuscript accompany
 
 | Path | Contents |
 | --- | --- |
-| `paper/main.pdf` | Compiled 25-page IACR ePrint PDF (0 warnings, 0 overfull boxes). |
+| `paper/main.pdf` | Compiled 24-page IACR ePrint PDF (0 warnings, 0 overfull boxes). |
 | `paper/main.tex` | Complete LaTeX source with full self-contained proofs and Appendix A hex witnesses. |
 | `paper/verify_paper.py` | Standalone Python verifier checking all cited Lean identifiers, Table 8 module mapping, LaTeX integrity, and all 5 concrete FIPS 180-4 witnesses. |
 | `lean/` | Exact transitive closure (**149 Lean 4.36.0 modules, 3,590 public theorems/lemmas**, zero Mathlib). |
