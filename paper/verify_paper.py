@@ -119,6 +119,10 @@ def check_latex_integrity(tex: str) -> list[str]:
     for i, line in enumerate(tex.splitlines(), 1):
         if re.search(r"`[A-Za-z0-9_]+`", line):
             errs.append(f"Raw Markdown backticks on line {i}: {line.strip()[:80]}")
+        # Check no prose exclamation marks (allow LaTeX \!, color!, \resizebox{\textwidth}{!}, and !=)
+        cleaned = re.sub(r"\\!|blue!60!black|\\resizebox\{\\textwidth\}\{!\}|!=", "", line)
+        if "!" in cleaned:
+            errs.append(f"Prose exclamation mark on line {i}: {line.strip()[:80]}")
 
     return errs
 
